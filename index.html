@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOC Portfolio | Hendika Pratama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-navy: #0a0c1b;
+      --surface: rgba(17, 21, 44, 0.85);
+      --border: rgba(168, 85, 247, 0.28);
+      --accent: #a855f7;
+      --accent-2: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --success: #34d399;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-navy);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    #netCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.45;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 12, 27, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent-2);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--text);
+    }
+
+    .btn-wa-nav {
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .btn-wa-nav:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    section {
+      margin-bottom: 72px;
+      scroll-margin-top: 84px;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-head .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .section-head h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .avatar-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .avatar-frame {
+      width: 210px;
+      height: 210px;
+      border-radius: 20px;
+      border: 2px solid var(--accent);
+      background: radial-gradient(circle at top left, rgba(168, 85, 247, 0.25), rgba(56, 189, 248, 0.12));
+      overflow: hidden;
+    }
+
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .hero-info .chip {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero-info h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .hero-info .role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .hero-info p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 20px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stat-card strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      color: var(--accent-2);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .panel h3 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .panel .sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(7, 9, 20, 0.9);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .result-box {
+      margin-top: 14px;
+      background: rgba(7, 9, 20, 0.85);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .result-box .hl {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .tab-content {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .skill-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .skill-item {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .skill-item strong {
+      display: block;
+      color: var(--accent-2);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .skill-item span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+      border-left: 2px solid rgba(168, 85, 247, 0.4);
+      display: grid;
+      gap: 20px;
+    }
+
+    .timeline-item {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -31px;
+      top: 22px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+    }
+
+    .timeline-item .date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .timeline-item h3 {
+      font-size: 1.05rem;
+      margin: 4px 0 6px;
+    }
+
+    .timeline-item p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .contact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--accent-2);
+      color: var(--accent-2);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      background: var(--accent-2);
+      color: var(--bg-navy);
+    }
+
+    footer {
+      text-align: center;
+      padding: 26px 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 768px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="netCanvas"></canvas>
+
+  <header>
+    <a href="#profil" class="brand">
+      <span class="status-dot"></span>
+      hendika@noc-malang:~$
+    </a>
+    <nav>
+      <a href="#profil">Profil</a>
+      <a href="#lab-tools">Alat Lab</a>
+      <a href="#keahlian">Keahlian</a>
+      <a href="#praktikum">Timeline</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+    <a href="https://wa.me/6281359853850" target="_blank" class="btn-wa-nav">Chat WhatsApp</a>
+  </header>
+
+  <main class="container">
+    <section id="profil">
+      <div class="hero-grid">
+        <div class="avatar-panel">
+          <div class="avatar-frame">
+            <img src="foto.jpeg" alt="Foto Profil Hendika Pratama" />
+          </div>
+        </div>
+
+        <div class="hero-info">
+          <span class="chip">SMKN 9 Kota Malang · Kelas 11 AXXIO 2 TJKT</span>
+          <h1>Hendika Pratama</h1>
+          <div class="role">Network &amp; Fiber Optic Student</div>
+          <p>
+            Siswa Teknik Jaringan Komputer dan Telekomunikasi yang fokus pada konfigurasi MikroTik &amp; Access Point, instalasi Topologi Star LAN, subnetting IPv4, serta perhitungan redaman kabel fiber optik. Siap berkontribusi untuk kegiatan PKL.
+          </p>
+          <div class="hero-stats">
+            <div class="stat-card">
+              <span>Status</span>
+              <strong>Ready for PKL</strong>
+            </div>
+            <div class="stat-card">
+              <span>Session Uptime</span>
+              <strong id="uptime">00:00:00</strong>
+            </div>
+            <div class="stat-card">
+              <span>Lokasi</span>
+              <strong>Kedungkandang, MLG</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab-tools">
+      <div class="section-head">
+        <div class="kicker">Interactive Lab Tools</div>
+        <h2>Kalkulator Jaringan &amp; Fiber Optik</h2>
+      </div>
+
+      <div class="tools-grid">
+        <div class="panel">
+          <h3>Kalkulator Redaman Fiber Optik</h3>
+          <p class="sub">Hitung estimasi total redaman (Link Loss Budget) dalam satuan dB.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="foLength">Panjang Kabel (km)</label>
+              <input type="number" id="foLength" value="2" min="0" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="foWave">Panjang Gelombang</label>
+              <select id="foWave">
+                <option value="0.35">1310 nm (0.35 dB/km)</option>
+                <option value="0.22">1550 nm (0.22 dB/km)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="foSplice">Jumlah Splice (0.1 dB)</label>
+              <input type="number" id="foSplice" value="2" min="0" />
+            </div>
+            <div class="field">
+              <label for="foConn">Jumlah Konektor (0.5 dB)</label>
+              <input type="number" id="foConn" value="2" min="0" />
+            </div>
+          </div>
+
+          <div class="result-box" id="foResult">
+            Loss Kabel: <span class="hl">0.70 dB</span><br>
+            Loss Splice &amp; Konektor: <span class="hl">1.20 dB</span><br>
+            Total Redaman: <span class="hl">1.90 dB</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Kalkulator Subnet IPv4 (Class C)</h3>
+          <p class="sub">Pilih prefix CIDR untuk melihat mask, jumlah IP, dan host valid.</p>
+
+          <div class="field">
+            <label for="cidrSelect">Prefix CIDR</label>
+            <select id="cidrSelect">
+              <option value="24">/24 (255.255.255.0)</option>
+              <option value="25">/25 (255.255.255.128)</option>
+              <option value="26">/26 (255.255.255.192)</option>
+              <option value="27">/27 (255.255.255.224)</option>
+              <option value="28">/28 (255.255.255.240)</option>
+              <option value="29">/29 (255.255.255.248)</option>
+              <option value="30">/30 (255.255.255.252)</option>
+            </select>
+          </div>
+
+          <div class="result-box" id="subnetResult">
+            Subnet Mask: <span class="hl">255.255.255.0</span><br>
+            Total IP: <span class="hl">256 alamat</span><br>
+            Host Valid: <span class="hl">254 perangkat</span><br>
+            Blok Subnet: <span class="hl">1 jaringan</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="keahlian">
+      <div class="section-head">
+        <div class="kicker">Core Competencies</div>
+        <h2>Fokus Keahlian TJKT</h2>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-tab="tab-net">MikroTik &amp; WiFi</button>
+        <button class="tab-btn" data-tab="tab-fo">Fiber Optic &amp; LAN</button>
+        <button class="tab-btn" data-tab="tab-web">Web Dasar</button>
+      </div>
+
+      <div class="tab-content active" id="tab-net">
+        <p>Pengaturan perangkat jaringan untuk distribusi internet lokal dan manajemen klien.</p>
+        <div class="skill-list">
+          <div class="skill-item">
+            <strong>MikroTik RouterOS</strong>
+            <span>Konfigurasi dasar gateway, IP address, DHCP server, dan NAT.</span>
+          </div>
+          <div class="skill-item">
+            <strong>AP Bridge &amp; Access Point</strong>
+            <span>Pemasangan mode AP Bridge dan AP standar untuk cakupan WiFi stabil.</span>
+          </div>
+          <div class="skill-item">
+            <strong>Subnetting IPv4</strong>
+            <span>Pembagian alamat IP Class C sesuai kebutuhan host lab/ruangan.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-fo">
+        <p>Dasar instalasi media transmisi kabel tembaga maupun serat optik.</p>
+        <div class="skill-list">
+          <div class="skill-item">
+            <strong>Link Loss Budget (dB/dBm)</strong>
+            <span>Perhitungan redaman kabel fiber optik, splice, dan konektor.</span>
+          </div>
+          <div class="skill-item">
+            <strong>Topologi Star LAN</strong>
+            <span>Perancangan jalur kabel terpusat melalui switch untuk lab komputer.</span>
+          </div>
+          <div class="skill-item">
+            <strong>Crimping &amp; Troubleshooting</strong>
+            <span>Pemasangan konektor RJ-45 (Straight/Cross) dan pengecekan koneksi.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-web">
+        <p>Pengembangan halaman web statis sederhana untuk portofolio dan dokumentasi.</p>
+        <div class="skill-list">
+          <div class="skill-item">
+            <strong>HTML5 &amp; CSS3</strong>
+            <span>Penyusunan tata letak responsif, grid, dan animasi antarmuka.</span>
+          </div>
+          <div class="skill-item">
+            <strong>JavaScript Dasar</strong>
+            <span>Logika interaktif untuk kalkulator dan tab navigasi.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="praktikum">
+      <div class="section-head">
+        <div class="kicker">Project Log</div>
+        <h2>Riwayat Praktikum &amp; Materi</h2>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="date">Desember 2026</div>
+          <h3>Redaman Kabel Fiber Optik (dB/dBm)</h3>
+          <p>Mempelajari perhitungan redaman sinyal berdasarkan panjang kabel, panjang gelombang (1310 nm / 1550 nm), splice, dan konektor.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="date">November 2026</div>
+          <h3>Persiapan UKK: MikroTik &amp; Access Point</h3>
+          <p>Latihan konfigurasi router MikroTik yang terhubung ke AP Bridge dan Access Point standar untuk distribusi jaringan nirkabel.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="date">September 2026</div>
+          <h3>Proposal Instalasi Topologi Star LAN</h3>
+          <p>Menyusun rancangan instalasi jaringan lokal berbasis Topologi Star bersama kelompok Kelas 11 TJKT di SMKN 9 Kota Malang.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="kontak">
+      <div class="panel">
+        <h3>Hubungi Saya</h3>
+        <p class="sub">Terbuka untuk informasi PKL, kolaborasi belajar jaringan, atau diskusi proyek web.</p>
+        <div class="contact-bar">
+          <a href="https://wa.me/6281359853850" target="_blank" class="btn-wa-nav">Kirim Pesan WhatsApp</a>
+          <button class="btn-outline" id="copyWaBtn">Salin Nomor (081359853850)</button>
+          <span id="copyMsg" class="mono" style="font-size: 0.82rem; color: var(--success);"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 Hendika Pratama · Kelas 11 AXXIO 2 TJKT · SMKN 9 Kota Malang
+  </footer>
+
+  <script>
+    const canvas = document.getElementById('netCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const nodes = Array.from({ length: 48 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.6,
+      vy: (Math.random() - 0.5) * 0.6,
+      r: 1.5 + Math.random() * 2
+    }));
+
+    function drawNetwork() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        a.x += a.vx;
+        a.y += a.vy;
+        if (a.x < 0 || a.x > width) a.vx *= -1;
+        if (a.y < 0 || a.y > height) a.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#a855f7';
+        ctx.fill();
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${1 - dist / 130})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawNetwork);
+    }
+    drawNetwork();
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    let sec = 0;
+    setInterval(() => {
+      sec++;
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      document.getElementById('uptime').textContent = `${h}:${m}:${s}`;
+    }, 1000);
+
+    const foInputs = ['foLength', 'foWave', 'foSplice', 'foConn'].map(id => document.getElementById(id));
+    function calcFiber() {
+      const len = Math.max(0, parseFloat(document.getElementById('foLength').value) || 0);
+      const lossPerKm = parseFloat(document.getElementById('foWave').value) || 0.35;
+      const splice = Math.max(0, parseInt(document.getElementById('foSplice').value) || 0);
+      const conn = Math.max(0, parseInt(document.getElementById('foConn').value) || 0);
+
+      const cableLoss = len * lossPerKm;
+      const extraLoss = (splice * 0.1) + (conn * 0.5);
+      const total = cableLoss + extraLoss;
+
+      document.getElementById('foResult').innerHTML =
+        `Loss Kabel: <span class="hl">${cableLoss.toFixed(2)} dB</span><br>` +
+        `Loss Splice &amp; Konektor: <span class="hl">${extraLoss.toFixed(2)} dB</span><br>` +
+        `Total Redaman: <span class="hl">${total.toFixed(2)} dB</span>`;
+    }
+    foInputs.forEach(el => el.addEventListener('input', calcFiber));
+
+    const cidrData = {
+      24: { mask: '255.255.255.0', total: 256, host: 254, block: 1 },
+      25: { mask: '255.255.255.128', total: 128, host: 126, block: 2 },
+      26: { mask: '255.255.255.192', total: 64, host: 62, block: 4 },
+      27: { mask: '255.255.255.224', total: 32, host: 30, block: 8 },
+      28: { mask: '255.255.255.240', total: 16, host: 14, block: 16 },
+      29: { mask: '255.255.255.248', total: 8, host: 6, block: 32 },
+      30: { mask: '255.255.255.252', total: 4, host: 2, block: 64 }
+    };
+    document.getElementById('cidrSelect').addEventListener('change', (e) => {
+      const info = cidrData[e.target.value];
+      document.getElementById('subnetResult').innerHTML =
+        `Subnet Mask: <span class="hl">${info.mask}</span><br>` +
+        `Total IP: <span class="hl">${info.total} alamat</span><br>` +
+        `Host Valid: <span class="hl">${info.host} perangkat</span><br>` +
+        `Blok Subnet: <span class="hl">${info.block} jaringan</span>`;
+    });
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabContents.forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('copyWaBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText('081359853850');
+      const msg = document.getElementById('copyMsg');
+      msg.textContent = '✓ Tersalin!';
+      setTimeout(() => (msg.textContent = ''), 2000);
+    });
+  </script>
+</body>
+</html>
